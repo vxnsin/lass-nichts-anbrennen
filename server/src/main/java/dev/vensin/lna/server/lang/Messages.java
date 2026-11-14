@@ -16,11 +16,17 @@ import org.yaml.snakeyaml.LoaderOptions;
 import org.yaml.snakeyaml.Yaml;
 import org.yaml.snakeyaml.constructor.SafeConstructor;
 
-/** Player-facing texts follow the language of the Minecraft client; anything that is not German gets English. */
+/**
+ * Player-facing texts. The server setting {@code language} fixes one language for everybody; with {@code auto}
+ * they follow the Minecraft client, and anything that is not German gets English.
+ */
 public final class Messages {
 
     public static final String GERMAN = "de";
     public static final String ENGLISH = "en";
+    public static final String AUTO = "auto";
+
+    private static volatile String fixedLanguage = GERMAN;
 
     private static final MiniMessage MINI_MESSAGE = MiniMessage.miniMessage();
 
@@ -41,7 +47,19 @@ public final class Messages {
         return messages;
     }
 
+    /** {@code de}, {@code en} or {@code auto}; anything else falls back to German. */
+    public static void useLanguage(String language) {
+        String value = language == null ? "" : language.trim().toLowerCase(Locale.ROOT);
+        fixedLanguage = switch (value) {
+            case ENGLISH, AUTO -> value;
+            default -> GERMAN;
+        };
+    }
+
     public static String languageOf(Player player) {
+        if (!AUTO.equals(fixedLanguage)) {
+            return fixedLanguage;
+        }
         Locale locale = player.getLocale();
         return locale != null && GERMAN.equals(locale.getLanguage()) ? GERMAN : ENGLISH;
     }

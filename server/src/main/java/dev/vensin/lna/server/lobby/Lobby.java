@@ -57,7 +57,8 @@ public final class Lobby {
     public void register(GlobalEventHandler events, Furniture furniture) {
         furniture.onClick(this::onFurnitureClick);
         events.addListener(PlayerEntityInteractEvent.class, event -> {
-            if (event.getHand() == PlayerHand.MAIN && event.getTarget().getTag(Tags.NPC) != null) {
+            if (event.getHand() == PlayerHand.MAIN && event.getTarget().getTag(Tags.NPC) != null
+                    && !Boolean.TRUE.equals(event.getInstance().getTag(Tags.EDITOR))) {
                 showAbout(event.getPlayer());
             }
         });

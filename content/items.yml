@@ -327,6 +327,8 @@ feuerloescher_halter:
   tags: [furniture]
   properties:
     mount: wall
+    # Smaller than the 0.6 click box of a hanging extinguisher, so clicks reach the extinguisher, not the holder.
+    hitbox: [0.4, 0.5]
 
 druckknopfmelder:
   base: minecraft:paper

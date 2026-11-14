@@ -100,8 +100,6 @@ party:
     not-leader: "<red>Only the party leader can invite.</red>"
     unknown-player: "<red><name> is not online.</red>"
 
-npc:
-  author: "<gray>Idea, concept & code</gray>"
 
 fire:
   class:

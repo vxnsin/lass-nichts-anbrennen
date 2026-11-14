@@ -18,7 +18,8 @@
 #     mission: id        mission card on the block of this cell (mission table)
 #     npc: name          standing figure with that player's skin
 #     hazard / safe      on a block cell: makes the block itself clickable for missions
-#     objects: list      custom items: id, facing, y (1 = standing on the floor), prop (decoration),
+#     objects: list      custom items: id, facing, y (1 = standing on the floor, fractions allowed: a desk top is
+#                        1.78), prop (decoration),
 #                        collision, give (click hands out the item), hazard / safe
 
 name: "Hub – Berufsschule"
@@ -47,7 +48,7 @@ legend:
   "a": { objects: [ { id: aktenschrank, facing: west } ] }
   "q": { objects: [ { id: pflanze } ] }
   "F": { objects: [ { id: fluchtplan, facing: east, y: 2 } ] }
-  "E": { objects: [ { id: schild_feuerloescher, facing: west, y: 3 }, { id: feuerloescher_abc, prop: true, facing: west, give: true } ] }
+  "E": { objects: [ { id: schild_feuerloescher, facing: west, y: 3 }, { id: feuerloescher_halter, facing: west, y: 1.375 }, { id: feuerloescher_abc, prop: true, facing: west, y: 1.375, give: true } ] }
   "H": { objects: [ { id: schild_erste_hilfe, facing: east, y: 3 } ] }
   "N": { objects: [ { id: schild_notausgang, facing: north, y: 3 } ] }
   "R": { objects: [ { id: druckknopfmelder, facing: west, y: 2 }, { id: schild_brandmelder, facing: west, y: 3 } ] }
@@ -68,8 +69,8 @@ legend:
 
 plan:
   - "##WW#KKKKKKK#WW##"
-  - "#F...L..i.....qE#"
-  - "#b....12345...w.#"
+  - "#F......i.....qE#"
+  - "#b.L..12345...w.#"
   - "#.............m.#"
   - "#..T..T..T......#"
   - "#..c..c..c.....V#"

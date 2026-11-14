@@ -86,11 +86,46 @@ Ausprobieren:
 | `/refill` | Den Löscher in der Hand auffüllen |
 | `/fire start <a\|b\|c\|d\|f\|electric> [stärke]`, `/fire clear` | Testbrand auf dem angeschauten Block, alle Brände entfernen |
 
+## Maps im Spiel bauen
+
+Operatoren können jede Map im Spiel umbauen oder eine neue anlegen:
+
+| Befehl | Wirkung |
+|---|---|
+| `/setup-dev` | Map zum Bearbeiten auswählen, im Editor: Menü öffnen |
+| `/setup-dev <map>` | Diese Map bearbeiten, z. B. `/setup-dev buero` |
+| `/setup-dev neu <id> [breite] [tiefe]` | Neue Map mit leerem Boden anlegen |
+| `/setup-dev export` | Map nach `export/<id>.yml` im Serverordner schreiben |
+| `/setup-dev verlassen` | Zurück in den Hub, ohne zu speichern |
+
+Der Editor ist eine eigene Kopie der Map im Kreativmodus. Wände, Böden und Deko baust du mit normalen Blöcken
+aus dem Kreativinventar (E). Alles, was kein Editor-Werkzeug ist, wird ganz normal gesetzt und abgebaut; Treppen,
+Türen, Stämme, Stufen und Hebel bekommen dabei ihre Ausrichtung. „Bau-Modus“ im Menü legt die Werkzeuge ins
+Inventar, damit die Hotbar frei für Blöcke ist. In der Hotbar liegen die Werkzeuge:
+
+| Werkzeug | Rechtsklick |
+|---|---|
+| Buch | Menü mit Möbeln, Schildern, Gegenständen, Missions-Markern und Export |
+| Lohenstab | Etwas auswählen, in die Luft: abwählen |
+| Uhr | Auswahl um 90° drehen, beim Schleichen um 15° |
+| Leine | Auswahl um 1/16 Block in Blickrichtung schieben, beim Schleichen um einen halben Block, steil hoch oder runter schauen ändert die Höhe |
+| Namensschild | Eigenschaften: Gefahr und Fehlalarm-Text (Mission 2), Brandklasse, Lösung, Reihenfolge und Texte einer Feuerstelle (Mission 1 und 4), zum Nehmen, Kollision. Auf einem Block: Block markieren |
+| Schere | Objekt oder Marker entfernen |
+
+Möbel aus dem Menü setzt du per Rechtsklick auf den Boden, an eine Wand oder auf ein anderes Objekt, etwa eine
+Powerbank auf einen Schreibtisch. Ein Löscher, den du auf einen Feuerlöscher-Wandhalter klickst, hängt sich hinein.
+Beim Schleichen landet es genau unter dem Fadenkreuz statt in der Blockmitte.
+Texte wie Brandtitel, Hinweise oder Gefahren fragt der Editor im Chat ab.
+
+Die exportierte Datei hat das Format 2 (Blockebenen plus Liste der Objekte) und gehört nach `content/maps/`. Liegt
+sie im Serverordner unter `content/maps/`, gilt sie dort schon beim nächsten Start.
+
 ## Sprache
 
-Was Spieler lesen, richtet sich nach der Sprache ihres Minecraft-Clients: Deutsch oder Englisch. Die Texte
-stehen in `content/lang/de.yml` und `content/lang/en.yml`. Infotafeln, Gefahrenbeschreibungen und Quizfragen
-aus den Map- und Missionsdateien sind deutsch.
+Alles im Spiel ist deutsch. Infotafeln, Items, Gefahrenbeschreibungen und Quizfragen gibt es nur auf Deutsch,
+deshalb stehen auch die Meldungen standardmäßig auf Deutsch. Mit `language: en` in der `server.yml` kommen die
+Meldungen auf Englisch, mit `language: auto` richten sie sich nach der Sprache des Minecraft-Clients. Die Texte
+stehen in `content/lang/de.yml` und `content/lang/en.yml`.
 
 ## Inhalte ändern
 

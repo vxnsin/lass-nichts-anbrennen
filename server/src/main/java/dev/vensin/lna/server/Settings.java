@@ -10,7 +10,7 @@ import org.yaml.snakeyaml.LoaderOptions;
 import org.yaml.snakeyaml.Yaml;
 import org.yaml.snakeyaml.constructor.SafeConstructor;
 
-public record Settings(int port, boolean onlineMode, String motd, Pack pack) {
+public record Settings(int port, boolean onlineMode, String motd, String language, Pack pack) {
 
     public record Pack(String host, int port, String publicUrl, boolean required, String prompt) {}
 
@@ -31,6 +31,7 @@ public record Settings(int port, boolean onlineMode, String motd, Pack pack) {
                 number(root, "port", 25565),
                 !Boolean.FALSE.equals(root.get("online-mode")),
                 text(root, "motd", "<gold>Lass nichts anbrennen</gold>"),
+                text(root, "language", "de"),
                 new Pack(
                         text(pack, "host", ""),
                         number(pack, "port", 8164),

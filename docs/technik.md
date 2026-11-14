@@ -23,10 +23,15 @@ kleinen HTTP-Server im selben Programm (Port 8164) oder von einer festen Adresse
 Die Welt existiert nur im Arbeitsspeicher. Bei jedem Start liest der Server die Grundrisse aus `content/maps/`
 und baut sie nebeneinander auf, der Hub zuerst. Es gibt keinen Weltordner und nichts einzurichten.
 
-Eine Map ist eine YAML-Datei mit einem Textraster: Jedes Zeichen steht für eine Blocksäule, die Legende erklärt
+Es gibt zwei Formate, die beide zum selben Datenmodell (`MapDefinition`) werden. Von Hand geschrieben: Eine Map
+ist eine YAML-Datei mit einem Textraster: Jedes Zeichen steht für eine Blocksäule, die Legende erklärt
 die Zeichen. Gefahrenstellen, Infotexte und Missionspunkte stehen in derselben Datei. Das Format ist im Kopf von
 [`content/maps/hub.yml`](../content/maps/hub.yml) beschrieben. Ein Test prüft bei jedem Build, dass
-Zeilenbreiten, Legende und Verweise auf Items und Missionen stimmen.
+Zeilenbreiten, Legende und Verweise auf Items und Missionen stimmen, und dass Wandobjekte eine Wand hinter sich haben.
+
+Vom Editor exportiert (`format: 2`): Blockebenen mit Palette und Listen mit frei platzierten Objekten (Position auf
+1/16 Block, Drehung in Grad), Texten, Figuren, Missionskarten, markierten Blöcken und Feuerstellen. Ein Test schreibt
+jede Map in diesem Format und liest sie zurück; dabei darf sich nichts ändern.
 
 ## Pakete im Server
 
@@ -40,6 +45,7 @@ Zeilenbreiten, Legende und Verweise auf Items und Missionen stimmen.
 | `hud` | Bildzeichen in Texten und eine HUD-Zeile über den Titel einer unsichtbaren Bossbar |
 | `mission` | Ablauf der Missionen, Gruppen, Auswertung, Brandschutz-Pass |
 | `lobby` | Missionstisch und Figuren im Hub |
+| `editor` | `/setup-dev`: Maps im Spiel bauen und als `format: 2` exportieren |
 | `lang` | Texte auf Deutsch und Englisch, je nach Sprache des Minecraft-Clients |
 | `command` | Befehle für Spieler, Operatoren und die Konsole |
 | `console` | Startblock, Logzeilen und Befehlseingabe |

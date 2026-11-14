@@ -6,22 +6,30 @@ import dev.vensin.lna.server.furniture.Furniture.Placement;
 import dev.vensin.lna.server.item.CustomItem;
 import dev.vensin.lna.server.item.Items;
 import dev.vensin.lna.server.lang.Messages;
-import dev.vensin.lna.server.map.MapDefinition.Cell;
-import dev.vensin.lna.server.map.MapDefinition.MapObject;
+import dev.vensin.lna.server.map.MapDefinition.BlockMark;
+import dev.vensin.lna.server.map.MapDefinition.Figure;
+import dev.vensin.lna.server.map.MapDefinition.Label;
+import dev.vensin.lna.server.map.MapDefinition.MissionCard;
+import dev.vensin.lna.server.map.MapDefinition.PlacedObject;
 import dev.vensin.lna.server.mission.MissionInfo;
 import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
+import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.minimessage.MiniMessage;
 import net.kyori.adventure.text.minimessage.tag.resolver.Placeholder;
+import net.minestom.server.coordinate.Point;
 import net.minestom.server.coordinate.Pos;
 import net.minestom.server.entity.Entity;
 import net.minestom.server.instance.Instance;
 import net.minestom.server.instance.block.Block;
 
-/** Places a map with its north-west corner at the given position; y is the floor layer. */
+/**
+ * Places a map with its north-west floor corner at the given origin. The single place methods are also used by the
+ * editor, which keeps the entities they return to move or remove them later.
+ */
 public final class MapBuilder {
 
     private final Furniture furniture;
@@ -38,6 +46,7 @@ public final class MapBuilder {
         this.missions = missions;
     }
 
+    /** Mission card hitboxes and their titles by language, for the hover labels in the lobby. */
     public Map<Entity, Map<String, Entity>> labels() {
         return labels;
     }
@@ -46,117 +55,116 @@ public final class MapBuilder {
         return warnings;
     }
 
+    public Furniture furniture() {
+        return furniture;
+    }
+
     public PlacedMap build(Instance instance, MapDefinition map, int x0, int y0, int z0) {
-        loadChunks(instance, x0, z0, map.width(), map.depth());
-        Pos spawn = new Pos(x0 + 0.5, y0 + 1, z0 + 0.5);
-        for (int z = 0; z < map.depth(); z++) {
-            for (int x = 0; x < map.width(); x++) {
-                Cell cell = map.cell(x, z);
-                placeBlocks(instance, map, cell, x, z, x0 + x, y0, z0 + z);
-                placeObjects(instance, map, cell, x, z, x0 + x, y0, z0 + z);
-                if (cell.spawn() != null) {
-                    spawn = new Pos(x0 + x + 0.5, y0 + 1, z0 + z + 0.5, cell.spawn().yaw(), 0);
+        loadChunks(instance, x0 - 1, z0 - 1, map.width() + 2, map.depth() + 2);
+        Point origin = new Pos(x0, y0, z0);
+        placeBlocks(instance, map, origin);
+        map.objects().forEach(object -> placeObject(instance, map, origin, object));
+        map.marks().forEach(mark -> placeMark(instance, map.id(), origin, mark));
+        map.cards().forEach(card -> placeCard(instance, map.id(), origin, card));
+        map.figures().forEach(figure -> placeFigure(instance, map.id(), origin, figure));
+        map.labels().forEach(label -> placeLabel(instance, map, origin, label));
+        Pos spawn = map.spawn().add(x0, y0, z0);
+        return new PlacedMap(map.id(), x0, y0, z0, map.width(), map.depth(), map.layers(), spawn);
+    }
+
+    public void placeBlocks(Instance instance, MapDefinition map, Point origin) {
+        for (int y = 0; y < map.layers(); y++) {
+            for (int z = 0; z < map.depth(); z++) {
+                for (int x = 0; x < map.width(); x++) {
+                    Block block = map.blocks()[y][z][x];
+                    if (block != null) {
+                        instance.setBlock(origin.blockX() + x, origin.blockY() + y, origin.blockZ() + z, block);
+                    }
                 }
             }
         }
-        return new PlacedMap(map.id(), x0, y0, z0, map.width(), map.depth(), map.height(), spawn);
     }
 
-    private void placeBlocks(Instance instance, MapDefinition map, Cell cell, int x, int z, int wx, int y0, int wz) {
-        instance.setBlock(wx, y0, wz, cell.floor() != null ? cell.floor() : map.floor());
-        if (cell.isWall()) {
-            for (int i = 1; i <= map.height(); i++) {
-                instance.setBlock(wx, y0 + i, wz, cell.wall().get(Math.min(i - 1, cell.wall().size() - 1)));
-            }
-        } else {
-            if (cell.block() != null) {
-                instance.setBlock(wx, y0 + 1, wz, cell.block());
-            }
-            for (int i = 0; i < cell.pillar().size(); i++) {
-                if (!cell.pillar().get(i).air()) {
-                    instance.setBlock(wx, y0 + 1 + i, wz, cell.pillar().get(i));
-                }
-            }
+    /** Returns the hitbox of the object, or empty for an unknown item id. */
+    public Optional<Entity> placeObject(Instance instance, MapDefinition map, Point origin, PlacedObject object) {
+        Optional<CustomItem> item = items.get(object.id());
+        if (item.isEmpty()) {
+            warnings.add(map.id() + ": unknown item " + object.id());
+            return Optional.empty();
         }
-        if (cell.door() != null) {
-            Block door = cell.door().withProperty("facing", cell.doorFacing().name().toLowerCase());
-            instance.setBlock(wx, y0 + 1, wz, door.withProperty("half", "lower"));
-            instance.setBlock(wx, y0 + 2, wz, door.withProperty("half", "upper"));
-            for (int i = 3; i <= map.height(); i++) {
-                instance.setBlock(wx, y0 + i, wz, map.frame());
-            }
+        Placement placement = furniture.placementOf(item.get(), object.prop());
+        if (object.collision() != null) {
+            placement = new Placement(placement.mount(), placement.width(), placement.height(), object.collision());
         }
-        if (cell.roof() && map.ceiling() != null) {
-            int spacing = map.lightSpacing();
-            boolean lamp = map.light() != null && !cell.isWall()
-                    && x % spacing == spacing / 2 && z % spacing == spacing / 2;
-            instance.setBlock(wx, y0 + map.height() + 1, wz, lamp ? map.light() : map.ceiling());
+        Entity hitbox = furniture.placeAt(instance, item.get(), origin.x() + object.x(), origin.y() + object.y(),
+                origin.z() + object.z(), object.yaw(), placement);
+        tag(hitbox, map.id(), object.hazard(), object.safe());
+        if (object.give()) {
+            hitbox.setTag(Tags.GIVE, object.id());
         }
+        return Optional.of(hitbox);
     }
 
-    private void placeObjects(Instance instance, MapDefinition map, Cell cell, int x, int z, int wx, int y0, int wz) {
-        if (cell.block() != null && (cell.hazard() != null || cell.safe() != null || cell.action() != null
-                || cell.fire() != null)) {
-            Entity marker = furniture.placeMarker(instance, wx, y0 + 1, wz);
-            tag(marker, map.id(), cell.hazard(), cell.safe());
-            if (cell.action() != null) {
-                marker.setTag(Tags.ACTION, cell.action());
-            }
+    public Entity placeMark(Instance instance, String mapId, Point origin, BlockMark mark) {
+        Entity marker = furniture.placeMarker(instance, origin.blockX() + mark.x(), origin.blockY() + mark.y(),
+                origin.blockZ() + mark.z());
+        tag(marker, mapId, mark.hazard(), mark.safe());
+        if (mark.action() != null) {
+            marker.setTag(Tags.ACTION, mark.action());
         }
-        for (MapObject object : cell.objects()) {
-            Optional<CustomItem> item = items.get(object.id());
-            if (item.isEmpty()) {
-                warnings.add(map.id() + ": unknown item " + object.id() + " at " + x + "/" + z);
-                continue;
-            }
-            Placement placement = furniture.placementOf(item.get(), object.prop());
-            if (object.collision() != null) {
-                placement = new Placement(placement.mount(), placement.width(), placement.height(), object.collision());
-            }
-            Entity hitbox = furniture.placeAt(instance, item.get(), wx, y0 + object.y(), wz, object.facing(), placement);
-            tag(hitbox, map.id(), object.hazard(), object.safe());
-            if (object.give()) {
-                hitbox.setTag(Tags.GIVE, object.id());
-            }
-        }
-        if (cell.mission() != null) {
-            placeMissionCard(instance, wx, y0, wz, cell.mission(), map.id());
-        }
-        Facing facing = cell.doorFacing();
-        if (cell.npc() != null) {
-            MapObjects.figure(instance, new Pos(wx + 0.5, y0 + 1, wz + 0.5, facing.yaw(), 0), cell.npc(),
-                    messages.text(Messages.GERMAN, "npc.author"), map.id());
-        }
-        if (cell.text() != null) {
-            // Without a figure the text hangs at the back of the cell, on the wall side.
-            double back = cell.npc() != null ? 0 : 0.45;
-            Pos position = new Pos(wx + 0.5 - facing.dx() * back, y0 + (cell.npc() != null ? 3.1 : 2.2),
-                    wz + 0.5 - facing.dz() * back, facing.yaw(), 0);
-            MapObjects.text(instance, position, MiniMessage.miniMessage().deserialize(map.texts().get(cell.text())),
-                    1f, 260, MapObjects.argb(110, 0, 0, 0), false, map.id());
-        }
+        return marker;
     }
 
-    private void placeMissionCard(Instance instance, int x, int y0, int z, String missionId, String mapId) {
-        MissionInfo info = missions.get(missionId);
+    /** The icon, one title per language and the hitbox, which is also the key in {@link #labels()}. */
+    public List<Entity> placeCard(Instance instance, String mapId, Point origin, MissionCard card) {
+        MissionInfo info = missions.get(card.mission());
         if (info == null) {
-            warnings.add(mapId + ": unknown mission " + missionId);
-            return;
+            warnings.add(mapId + ": unknown mission " + card.mission());
+            return List.of();
         }
-        items.get(info.icon()).ifPresent(icon -> MapObjects.flatIcon(instance, new Pos(x + 0.5, y0 + 2.15, z + 0.5),
-                items.create(icon), 0.55f, mapId));
+        double x = origin.blockX() + card.x() + 0.5;
+        double top = origin.blockY() + card.y() + 1;
+        double z = origin.blockZ() + card.z() + 0.5;
+        List<Entity> entities = new ArrayList<>();
+        items.get(info.icon()).ifPresent(icon -> entities.add(MapObjects.flatIcon(instance, new Pos(x, top + 0.15, z),
+                items.create(icon), 0.55f, mapId)));
         Map<String, Entity> titles = new LinkedHashMap<>();
         for (String language : List.of(Messages.GERMAN, Messages.ENGLISH)) {
-            titles.put(language, MapObjects.text(instance, new Pos(x + 0.5, y0 + 2.5, z + 0.5),
+            Entity title = MapObjects.text(instance, new Pos(x, top + 0.5, z),
                     messages.text(language, info.available() ? "mission.card-open" : "mission.card-closed",
                             Placeholder.unparsed("number", String.valueOf(info.number())),
                             Placeholder.unparsed("title", info.title())),
-                    0.55f, 200, MapObjects.argb(150, 10, 10, 15), true, mapId));
+                    0.55f, 200, MapObjects.argb(150, 10, 10, 15), true, mapId);
+            titles.put(language, title);
+            entities.add(title);
         }
-        Entity hitbox = furniture.placeMarker(instance, x, y0 + 1, z);
+        Entity hitbox = furniture.placeMarker(instance, origin.blockX() + card.x(), origin.blockY() + card.y(),
+                origin.blockZ() + card.z());
         hitbox.setTag(Tags.MAP, mapId);
-        hitbox.setTag(Tags.MISSION, missionId);
+        hitbox.setTag(Tags.MISSION, card.mission());
         labels.put(hitbox, titles);
+        entities.add(hitbox);
+        return entities;
+    }
+
+    public Entity placeFigure(Instance instance, String mapId, Point origin, Figure figure) {
+        return MapObjects.figure(instance, new Pos(origin.x() + figure.x(), origin.y() + figure.y(),
+                origin.z() + figure.z(), figure.yaw(), 0), figure.name(), mapId);
+    }
+
+    public Entity placeLabel(Instance instance, MapDefinition map, Point origin, Label label) {
+        String text = map.texts().getOrDefault(label.text(), label.text());
+        return placeText(instance, map.id(), new Pos(origin.x() + label.x(), origin.y() + label.y(),
+                origin.z() + label.z(), label.yaw(), 0), MiniMessage.miniMessage().deserialize(text));
+    }
+
+    public Entity placeText(Instance instance, String mapId, Pos position, Component text) {
+        return MapObjects.text(instance, position, text, 1f, 260, MapObjects.argb(110, 0, 0, 0), false, mapId);
+    }
+
+    /** Removes the hover title registration of a mission card hitbox, e.g. when the editor deletes it. */
+    public void forgetCard(Entity hitbox) {
+        labels.remove(hitbox);
     }
 
     private static void tag(Entity hitbox, String mapId, String hazard, String safe) {
@@ -169,7 +177,7 @@ public final class MapBuilder {
         }
     }
 
-    private static void loadChunks(Instance instance, int x0, int z0, int width, int depth) {
+    public static void loadChunks(Instance instance, int x0, int z0, int width, int depth) {
         for (int cx = Math.floorDiv(x0, 16); cx <= Math.floorDiv(x0 + width, 16); cx++) {
             for (int cz = Math.floorDiv(z0, 16); cz <= Math.floorDiv(z0 + depth, 16); cz++) {
                 instance.loadChunk(cx, cz).join();

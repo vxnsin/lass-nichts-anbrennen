@@ -44,8 +44,6 @@ final class FireTrainingSession extends MissionSession {
     private static final String LID = "topfdeckel";
     private static final String BLANKET = "loeschdecke";
 
-    private record Spot(int x, int z, FireSpot spot) {}
-
     private record Station(Cell origin, FireClass fireClass, String title, String hint, String solution) {
 
         boolean fed() {
@@ -76,20 +74,12 @@ final class FireTrainingSession extends MissionSession {
         this.items = items;
         this.duration = info.duration();
         this.remaining = duration;
-        List<Spot> spots = new ArrayList<>();
-        for (int z = 0; z < map.depth(); z++) {
-            for (int x = 0; x < map.width(); x++) {
-                FireSpot spot = map.cell(x, z).fire();
-                if (spot != null) {
-                    spots.add(new Spot(x, z, spot));
-                }
-            }
-        }
-        spots.sort(Comparator.comparingInt(spot -> spot.spot().order()));
-        for (Spot spot : spots) {
-            FireClass.parse(spot.spot().fireClass()).ifPresent(fireClass -> stations.add(new Station(
-                    new Cell(instance, placed.x() + spot.x(), placed.y() + spot.spot().y(), placed.z() + spot.z()),
-                    fireClass, spot.spot().title(), spot.spot().hint(), spot.spot().solution())));
+        List<FireSpot> spots = new ArrayList<>(map.fires());
+        spots.sort(Comparator.comparingInt(FireSpot::order));
+        for (FireSpot spot : spots) {
+            FireClass.parse(spot.fireClass()).ifPresent(fireClass -> stations.add(new Station(
+                    new Cell(instance, placed.x() + spot.x(), placed.y() + spot.y(), placed.z() + spot.z()),
+                    fireClass, spot.title(), spot.hint(), spot.solution())));
         }
     }
 

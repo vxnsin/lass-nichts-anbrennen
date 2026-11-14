@@ -100,8 +100,6 @@ party:
     not-leader: "<red>Nur die Gruppenleitung kann einladen.</red>"
     unknown-player: "<red><name> ist nicht online.</red>"
 
-npc:
-  author: "<gray>Idee, Konzept & Code</gray>"
 
 fire:
   class:

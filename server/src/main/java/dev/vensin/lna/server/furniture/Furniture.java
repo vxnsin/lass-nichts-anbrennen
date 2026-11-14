@@ -5,7 +5,6 @@ import com.google.gson.JsonElement;
 import dev.vensin.lna.server.Tags;
 import dev.vensin.lna.server.item.CustomItem;
 import dev.vensin.lna.server.item.Items;
-import dev.vensin.lna.server.map.Facing;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
@@ -45,7 +44,8 @@ public final class Furniture {
 
     public void register(GlobalEventHandler events) {
         events.addListener(PlayerEntityInteractEvent.class, event -> {
-            if (event.getHand() == PlayerHand.MAIN && idOf(event.getTarget()).isPresent()) {
+            if (event.getHand() == PlayerHand.MAIN && idOf(event.getTarget()).isPresent()
+                    && !Boolean.TRUE.equals(event.getInstance().getTag(Tags.EDITOR))) {
                 clickHandlers.forEach(handler -> handler.accept(event.getPlayer(), event.getTarget()));
             }
         });
@@ -73,26 +73,36 @@ public final class Furniture {
         return new Placement(mount, width, height, collision);
     }
 
-    /** {@code front} is the direction the model front faces; for wall mounts the wall is behind it. */
-    public Entity placeAt(Instance instance, CustomItem item, int x, int y, int z, Facing front, Placement placement) {
+    /**
+     * Places the model with its 16×16×16 box centred on x and z and its bottom at y. {@code yaw} is the Minecraft yaw
+     * of the direction the model front faces (0 = south, 90 = west, 180 = north, -90 = east); for wall mounts the
+     * wall is behind it.
+     */
+    public Entity placeAt(Instance instance, CustomItem item, double x, double y, double z, float yaw,
+                          Placement placement) {
         Entity model = new Entity(EntityType.ITEM_DISPLAY);
         model.setNoGravity(true);
         model.editEntityMeta(ItemDisplayMeta.class, meta -> {
             meta.setItemStack(items.create(item));
             meta.setDisplayContext(ItemDisplayMeta.DisplayContext.NONE);
-            meta.setLeftRotation(yawRotation(front));
+            meta.setLeftRotation(yawRotation(yaw));
             meta.setWidth(2f);
             meta.setHeight(placement.height() + 1f);
         });
-        model.setInstance(instance, new Pos(x + 0.5, y + 0.5, z + 0.5));
+        model.setInstance(instance, new Pos(x, y + 0.5, z));
 
         int cells = placement.collision() ? Math.max(1, (int) Math.ceil(placement.height())) : 0;
         double hitboxY = placement.mount() == Mount.CEILING ? y + 1 - placement.height() : y;
-        Entity hitbox = hitbox(instance, new Pos(x + 0.5, hitboxY, z + 0.5), placement.width(), placement.height(),
+        Entity hitbox = hitbox(instance, new Pos(x, hitboxY, z), placement.width(), placement.height(),
                 item.id(), cells);
         models.put(hitbox, model);
+        int blockX = (int) Math.floor(x);
+        int blockY = (int) Math.floor(y);
+        int blockZ = (int) Math.floor(z);
         for (int i = 0; i < cells; i++) {
-            instance.setBlock(x, y + i, z, Block.BARRIER);
+            if (instance.getBlock(blockX, blockY + i, blockZ).air()) {
+                instance.setBlock(blockX, blockY + i, blockZ, Block.BARRIER);
+            }
         }
         return hitbox;
     }
@@ -140,9 +150,13 @@ public final class Furniture {
         return hitbox;
     }
 
-    /** Quaternion (x, y, z, w) that turns the model front, which points to -z, towards {@code front}. */
-    private static float[] yawRotation(Facing front) {
-        double angle = Math.atan2(-front.dx(), -front.dz());
+    /**
+     * Quaternion (x, y, z, w) that turns the model front, which points to -z, towards the direction of {@code yaw}.
+     * The client itself turns every item display by 180° around y (DisplayRenderer.ItemDisplayRenderer), which is
+     * already part of this angle: the front would need a turn of π - yaw, the client adds π.
+     */
+    private static float[] yawRotation(float yaw) {
+        double angle = -Math.toRadians(yaw);
         return new float[] {0f, (float) Math.sin(angle / 2), 0f, (float) Math.cos(angle / 2)};
     }
 }

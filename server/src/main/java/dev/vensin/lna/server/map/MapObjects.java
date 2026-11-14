@@ -3,8 +3,6 @@ package dev.vensin.lna.server.map;
 import dev.vensin.lna.server.Tags;
 import java.util.List;
 import net.kyori.adventure.text.Component;
-import net.kyori.adventure.text.format.NamedTextColor;
-import net.minestom.server.component.DataComponents;
 import net.minestom.server.coordinate.Pos;
 import net.minestom.server.coordinate.Vec;
 import net.minestom.server.entity.Entity;
@@ -43,7 +41,7 @@ final class MapObjects {
         return display;
     }
 
-    static void flatIcon(Instance instance, Pos position, ItemStack icon, float scale, String mapId) {
+    static Entity flatIcon(Instance instance, Pos position, ItemStack icon, float scale, String mapId) {
         Entity display = new Entity(EntityType.ITEM_DISPLAY);
         display.setNoGravity(true);
         display.editEntityMeta(ItemDisplayMeta.class, meta -> {
@@ -54,22 +52,25 @@ final class MapObjects {
         });
         display.setTag(Tags.MAP, mapId);
         display.setInstance(instance, position);
+        return display;
     }
 
-    /** A standing figure with the skin of the given player name, resolved by the client. */
-    static void figure(Instance instance, Pos position, String name, Component description, String mapId) {
+    /**
+     * A standing figure with the skin of the given player name, resolved by the client. It carries no name tag:
+     * the floating text above the figure already says who it is, and a tag would cover it.
+     */
+    static Entity figure(Instance instance, Pos position, String name, String mapId) {
         Entity figure = new Entity(EntityType.MANNEQUIN);
         figure.setNoGravity(true);
         figure.editEntityMeta(MannequinMeta.class, meta -> {
             meta.setProfile(new ResolvableProfile(new ResolvableProfile.Partial(name, null, List.of())));
             meta.setImmovable(true);
-            meta.setDescription(description);
+            meta.setDescription(null);
         });
-        figure.set(DataComponents.CUSTOM_NAME, Component.text(name, NamedTextColor.GOLD));
-        figure.setCustomNameVisible(true);
         figure.setTag(Tags.MAP, mapId);
         figure.setTag(Tags.NPC, name);
         figure.setInstance(instance, position);
+        return figure;
     }
 
     static int argb(int alpha, int red, int green, int blue) {

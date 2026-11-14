@@ -1,5 +1,7 @@
 package dev.vensin.lna.server;
 
+import net.minestom.server.instance.Instance;
+import dev.vensin.lna.server.editor.MapEditor;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
 import dev.vensin.lna.server.command.CreditsCommand;
@@ -89,6 +91,7 @@ final class Server {
                 .getAsJsonObject();
         Items items = Items.load(registry, LOG);
         Messages messages = Messages.load(content);
+        Messages.useLanguage(settings.language());
         Glyphs glyphs = Glyphs.load(registry);
         Hud hud = new Hud();
         FireService fires = new FireService(messages);
@@ -142,6 +145,8 @@ final class Server {
         ServerCommands.register(MinecraftServer.getCommandManager(), operators);
         GameCommands.register(MinecraftServer.getCommandManager(), operators, items, fires, extinguishers);
         PlayerCommands.register(MinecraftServer.getCommandManager(), messages, sessions, parties);
+        new MapEditor(builder, items, maps, missions, pack.data(), operators, world.instance(), world::spawn)
+                .register(MinecraftServer.getCommandManager(), events);
         CreditsCommand.register(MinecraftServer.getCommandManager(), JsonParser.parseString(
                 new String(content.read("lna/credits.json"), StandardCharsets.UTF_8)).getAsJsonArray(), messages);
         server.start("0.0.0.0", settings.port());
@@ -170,11 +175,16 @@ final class Server {
                 event.setNewPosition(world.spawn());
             }
         });
-        events.addListener(PlayerBlockBreakEvent.class, event -> event.setCancelled(true));
-        events.addListener(PlayerBlockPlaceEvent.class, event -> event.setCancelled(true));
+        // The game world is fixed; only the map editor's private instances can be built in.
+        events.addListener(PlayerBlockBreakEvent.class, event -> event.setCancelled(!editor(event.getInstance())));
+        events.addListener(PlayerBlockPlaceEvent.class, event -> event.setCancelled(!editor(event.getInstance())));
         events.addListener(PlayerBlockInteractEvent.class, Doors::onInteract);
         events.addListener(ServerListPingEvent.class, event -> event.setStatus(Status.builder(event.getStatus())
                 .description(MiniMessage.miniMessage().deserialize(settings.motd())).build()));
+    }
+
+    private static boolean editor(Instance instance) {
+        return Boolean.TRUE.equals(instance.getTag(Tags.EDITOR));
     }
 
     private static boolean portFree(int port) {

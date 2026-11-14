@@ -9,6 +9,10 @@ online-mode: true
 # Text in the server list (MiniMessage).
 motd: "<gradient:#ff4e00:#ffb000><bold>Lass nichts anbrennen</bold></gradient><newline><gray>Brandschutz zum Mitspielen</gray>"
 
+# Language of all messages: de, en, or auto (follows each player's Minecraft client).
+# Maps, items, hazards and quiz questions only exist in German, so de keeps everything in one language.
+language: de
+
 pack:
   # Address players download the resource pack from. Empty: the LAN address of this machine.
   # If the server is reachable from the internet, put its public address or domain here.
@@ -19,4 +23,4 @@ pack:
   public-url: ""
   # Models and HUD are missing without the pack, so it is mandatory.
   required: true
-  prompt: "<gold>Lass nichts anbrennen</gold> <gray>needs its own resource pack with textures and sounds.</gray>"
+  prompt: "<gold>Lass nichts anbrennen</gold> <gray>braucht ein eigenes Resource Pack mit Texturen und Sounds.</gray>"

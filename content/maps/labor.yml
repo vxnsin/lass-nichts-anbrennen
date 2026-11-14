@@ -21,6 +21,7 @@ legend:
   # Workshop furniture
   "z": { objects: [ { id: werkzeugwand, facing: south, y: 2 } ] }
   "B": { objects: [ { id: werkbank, facing: east } ] }
+  "E": { objects: [ { id: werkbank, facing: west } ] }
   "r": { objects: [ { id: regal, facing: east } ] }
   "P": { objects: [ { id: palette } ] }
   "m": { objects: [ { id: metalltonne } ] }
@@ -29,7 +30,7 @@ legend:
     floor: minecraft:tuff
     objects: [ { id: metalltonne } ]
     fire: { class: a, order: 1, y: 2, solution: lid, title: "Papier in der Metalltonne", hint: "Sauerstoff entziehen: Nimm den Deckel von der Werkbank und klicke damit auf die Tonne." }
-  "k": { objects: [ { id: werkbank, facing: south }, { id: topfdeckel, prop: true, facing: south, y: 2, give: true } ] }
+  "k": { objects: [ { id: werkbank, facing: south }, { id: topfdeckel, prop: true, facing: south, y: 1.875, give: true } ] }
   # Station 2: fuel – burner flame, gas valve next to the bottle
   "g":
     floor: minecraft:tuff
@@ -41,13 +42,13 @@ legend:
     floor: minecraft:tuff
     block: minecraft:barrel
     fire: { class: a, order: 3, y: 2, title: "Brennender Papierkorb", hint: "Wärme entziehen: Der Wasserlöscher (an der Ostwand) kühlt das Papier unter seine Zündtemperatur." }
-  "w": { objects: [ { id: schild_feuerloescher, facing: west, y: 3 }, { id: feuerloescher_wasser, prop: true, facing: west, give: true } ] }
+  "w": { objects: [ { id: schild_feuerloescher, facing: west, y: 3 }, { id: feuerloescher_halter, facing: west, y: 1.375 }, { id: feuerloescher_wasser, prop: true, facing: west, y: 1.375, give: true } ] }
 
 plan:
   - "#WWWW#####WWWW#####"
   - "#z..t.k......g.v.z#"
-  - "#B...............B#"
-  - "#B...............B#"
+  - "#B...............E#"
+  - "#B...............E#"
   - "#r......@........P#"
   - "#r.....i.........P#"
   - "#.....m...........#"

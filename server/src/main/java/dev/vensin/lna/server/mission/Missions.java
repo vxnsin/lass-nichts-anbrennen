@@ -103,7 +103,7 @@ public final class Missions implements FireListener {
         }
         MissionSession session = switch (info.type()) {
             case "hazard_hunt" -> new HazardHuntSession(this, messages, info, players, map, placed.get(),
-                    world.instance(), furniture);
+                    world.instance());
             case "fire_training" -> new FireTrainingSession(this, messages, info, players, map, placed.get(),
                     world.instance(), fires, items);
             default -> null;

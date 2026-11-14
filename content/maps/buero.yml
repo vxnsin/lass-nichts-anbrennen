@@ -25,7 +25,8 @@ legend:
   "e": { objects: [ { id: esstisch } ] }
   "b": { objects: [ { id: whiteboard, facing: east, y: 2 } ] }
   "a": { objects: [ { id: aktenschrank, facing: south } ] }
-  "p": { objects: [ { id: drucker, facing: south } ] }
+  "A": { objects: [ { id: aktenschrank, facing: north } ] }
+  "p": { objects: [ { id: drucker, facing: north } ] }
   "w": { objects: [ { id: wasserspender, facing: east } ] }
   "q": { objects: [ { id: pflanze } ] }
   "k": { objects: [ { id: haengeschrank, facing: south, y: 3 } ] }
@@ -33,11 +34,11 @@ legend:
   # Hazards
   "h": { objects: [ { id: heizluefter, facing: east, hazard: heizluefter } ] }
   "s": { objects: [ { id: mehrfachsteckdose, prop: true, facing: south, hazard: steckdosen } ] }
-  "x": { objects: [ { id: kabel_beschaedigt, prop: true, facing: south, hazard: kabel } ] }
-  "P": { objects: [ { id: schreibtisch, facing: south }, { id: powerbank_geblaeht, prop: true, facing: south, y: 2, hazard: powerbank } ] }
-  "L": { objects: [ { id: schreibtisch, facing: south }, { id: ladegeraet_billig, prop: true, facing: south, y: 2, hazard: ladegeraet } ] }
-  "v": { objects: [ { id: regal, facing: south }, { id: feuerloescher_abc, prop: true, facing: south, hazard: verdeckt } ] }
-  "M": { objects: [ { id: metalltonne }, { id: akku_beschaedigt, prop: true, facing: south, y: 2, hazard: akku } ] }
+  "x": { objects: [ { id: kabel_beschaedigt, prop: true, facing: north, hazard: kabel } ] }
+  "P": { objects: [ { id: schreibtisch, facing: south }, { id: powerbank_geblaeht, prop: true, facing: south, y: 1.8125, hazard: powerbank } ] }
+  "L": { objects: [ { id: schreibtisch, facing: south }, { id: ladegeraet_billig, prop: true, facing: south, y: 1.8125, hazard: ladegeraet } ] }
+  "v": { objects: [ { id: regal, facing: north }, { id: feuerloescher_abc, prop: true, facing: north, hazard: verdeckt } ] }
+  "M": { objects: [ { id: metalltonne }, { id: akku_beschaedigt, prop: true, facing: south, y: 1.5, hazard: akku } ] }
   "G": { floor: minecraft:polished_andesite, objects: [ { id: brandschutztuer, facing: south, collision: false }, { id: holzkeil, prop: true, facing: north, hazard: keil } ] }
   "B": { floor: minecraft:polished_andesite, block: minecraft:barrel, hazard: fluchtweg }
   "K": { block: minecraft:smooth_quartz, objects: [ { id: kaffeemaschine, facing: south, y: 2, hazard: kaffee } ] }
@@ -46,13 +47,13 @@ legend:
   "R": { objects: [ { id: rauchmelder, y: 4, safe: rauchmelder } ] }
   "l": { block: "minecraft:dark_oak_slab[type=top]", objects: [ { id: ladegeraet, prop: true, facing: south, y: 2, safe: ladegeraet_ok } ] }
   "Q": { objects: [ { id: akku_ladeschrank, facing: south, safe: ladeschrank } ] }
-  "E": { objects: [ { id: schild_feuerloescher, facing: west, y: 3 }, { id: feuerloescher_abc, prop: true, facing: west, safe: loescher_ok } ] }
+  "E": { objects: [ { id: schild_feuerloescher, facing: west, y: 3 }, { id: feuerloescher_halter, facing: west, y: 1.375 }, { id: feuerloescher_abc, prop: true, facing: west, y: 1.375, safe: loescher_ok } ] }
 
 plan:
   - "#WWWW#WWWWWW#WWWWW#WWWWW#"
   - "#b.a.=.e.e..=k..S..=Q..l#"
   - "#....=.C.C..=....K.=....#"
-  - "#.p.v=.e.e..=w...R.=xa..#"
+  - "#.p.v=.e.e..=w...R.=xA..#"
   - "#=D=====D======D=====D==#"
   - "#.,,,,,,,,,,,,,,,,,,,,,.#"
   - "#F,,,,,,,,,,,,,,,,,,,,BBO"

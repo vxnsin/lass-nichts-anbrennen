@@ -46,12 +46,12 @@ legend:
     block: minecraft:iron_block
     fire: { class: d, order: 5, y: 2, title: "Brennende Metallspäne", hint: "Metallbrände: nur Metallbrandlöscher (Brandklasse D), sanft aufbringen." }
   # Extinguisher wall
-  "1": { objects: [ { id: feuerloescher_abc, prop: true, facing: north, give: true } ] }
-  "2": { objects: [ { id: feuerloescher_co2, prop: true, facing: north, give: true } ] }
-  "3": { objects: [ { id: feuerloescher_schaum, prop: true, facing: north, give: true } ] }
-  "4": { objects: [ { id: feuerloescher_wasser, prop: true, facing: north, give: true } ] }
-  "5": { objects: [ { id: feuerloescher_fett, prop: true, facing: north, give: true } ] }
-  "6": { objects: [ { id: feuerloescher_metall, prop: true, facing: north, give: true } ] }
+  "1": { objects: [ { id: feuerloescher_halter, facing: north, y: 1.375 }, { id: feuerloescher_abc, prop: true, facing: north, y: 1.375, give: true } ] }
+  "2": { objects: [ { id: feuerloescher_halter, facing: north, y: 1.375 }, { id: feuerloescher_co2, prop: true, facing: north, y: 1.375, give: true } ] }
+  "3": { objects: [ { id: feuerloescher_halter, facing: north, y: 1.375 }, { id: feuerloescher_schaum, prop: true, facing: north, y: 1.375, give: true } ] }
+  "4": { objects: [ { id: feuerloescher_halter, facing: north, y: 1.375 }, { id: feuerloescher_wasser, prop: true, facing: north, y: 1.375, give: true } ] }
+  "5": { objects: [ { id: feuerloescher_halter, facing: north, y: 1.375 }, { id: feuerloescher_fett, prop: true, facing: north, y: 1.375, give: true } ] }
+  "6": { objects: [ { id: feuerloescher_halter, facing: north, y: 1.375 }, { id: feuerloescher_metall, prop: true, facing: north, y: 1.375, give: true } ] }
   "g": { objects: [ { id: loeschdecke, prop: true, facing: north, give: true } ] }
 
 plan:
