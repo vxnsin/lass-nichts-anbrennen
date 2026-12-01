@@ -3,7 +3,7 @@
 </p>
 
 <p align="center">
-  Eine Minecraft-Kampagne, in der man Brandschutz nicht liest, sondern spielt.
+  Eine Minecraft-Kampagne, in der man Brandschutz spielend lernt.
 </p>
 
 ---
@@ -28,8 +28,8 @@ Jede bestandene Mission bringt einen Stempel im Brandschutz-Pass. Die Geschichte
 
 ## Loslegen
 
-Du brauchst ein **JDK 25** (zum Beispiel [Temurin](https://adoptium.net/)) und zum Spielen
-**Minecraft Java Edition 26.2**.
+Du brauchst ein JDK 25 (zum Beispiel [Temurin](https://adoptium.net/)) und zum Spielen
+Minecraft Java Edition 26.2.
 
 ```bash
 git clone https://github.com/vxnsin/lass-nichts-anbrennen
