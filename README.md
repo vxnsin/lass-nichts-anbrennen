@@ -8,6 +8,10 @@
 
 ---
 
+> **Diese Minecraft-Version wird nicht weiterentwickelt.** Das Spiel entsteht neu als eigenständiges
+> Godot-Projekt: [lass-nichts-anbrennen-v2](https://github.com/vxnsin/lass-nichts-anbrennen-v2).
+> Dieses Repo bleibt als Archiv der Minecraft-Fassung bestehen.
+
 Du fängst als Azubi bei der erfundenen BrandNeu Versand GmbH an und lernst in Missionen, wie Brände entstehen,
 wo im Büro die Gefahren stecken und welcher Löscher zu welchem Brand gehört. Wer falsch handelt, sieht die
 Folge und bekommt erklärt, warum. Bestraft wird niemand.
